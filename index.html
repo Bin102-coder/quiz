@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ôn thi trắc nghiệm</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--ink:#1f2937;--mute:#6b7280;--line:#e5e7eb;--pri:#4f46e5;--pri-d:#4338ca;--ok:#16a34a;--okbg:#dcfce7;--bad:#dc2626;--badbg:#fee2e2;--warn:#f59e0b}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+.wrap{max-width:1100px;margin:0 auto;padding:16px;display:grid;grid-template-columns:1fr 280px;gap:16px}
+@media(max-width:860px){.wrap{grid-template-columns:1fr}.side{order:-1}}
+header{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+h1{margin:0;font-size:22px}
+.tools{display:flex;flex-wrap:wrap;gap:8px}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--ink);padding:8px 14px;border-radius:10px;transition:.15s}
+button:hover{border-color:var(--pri);color:var(--pri)}
+button.pri{background:var(--pri);color:#fff;border-color:var(--pri)}
+button.pri:hover{background:var(--pri-d);color:#fff}
+button.warn{background:#fff7ed;border-color:#fdba74;color:#c2410c}
+button.warn:hover{background:#ffedd5;color:#c2410c;border-color:#fb923c}
+button:disabled{opacity:.45;cursor:not-allowed}
+.card{background:var(--card);border-radius:16px;padding:22px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin:6px 0 16px}
+.bar i{display:block;height:100%;background:var(--pri);transition:width .3s}
+.meta{display:flex;justify-content:space-between;color:var(--mute);font-size:14px}
+.qnum{color:var(--pri);font-weight:700;font-size:14px;letter-spacing:.04em;text-transform:uppercase}
+.qtext{font-size:20px;font-weight:600;margin:6px 0 14px}
+.qimg{max-width:100%;border:1px solid var(--line);border-radius:10px;margin:0 0 14px;background:#fff;display:block}
+.opt{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;margin:8px 0;padding:12px 14px;border-radius:12px;border:2px solid var(--line);font-size:16px}
+.opt .k{flex:none;width:28px;height:28px;border-radius:50%;background:#eef2ff;color:var(--pri);display:grid;place-items:center;font-weight:700;font-size:14px}
+.opt:hover:not(:disabled){border-color:var(--pri);background:#f5f6ff}
+.opt:disabled{opacity:1;cursor:default}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}.opt.ok .k{background:var(--ok);color:#fff}
+.opt.bad{border-color:var(--bad);background:var(--badbg)}.opt.bad .k{background:var(--bad);color:#fff}
+.nav{display:flex;justify-content:space-between;gap:8px;margin-top:16px}
+.side h3{margin:0 0 8px;font-size:15px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px;text-align:center}
+.stats div{background:var(--bg);border-radius:10px;padding:8px 4px;font-size:12px;color:var(--mute)}
+.stats b{display:block;font-size:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:6px;max-height:420px;overflow:auto;padding:2px}
+.grid button{padding:6px 0;font-size:13px;border-radius:8px}
+.grid .done{background:#e0e7ff;border-color:#c7d2fe}
+.grid .ok{background:var(--okbg);border-color:#86efac;color:#166534}
+.grid .bad{background:var(--badbg);border-color:#fca5a5;color:#991b1b}
+.grid .cur{outline:3px solid var(--pri);outline-offset:1px}
+.result{text-align:center}
+.result .score{font-size:56px;font-weight:800;color:var(--pri)}
+.result .btns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:18px}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;background:#eef2ff;color:var(--pri);margin-left:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>📚 Ôn thi trắc nghiệm <span class="tag" id="modeTag"></span></h1>
+  <div class="tools">
+    <button id="bQ" title="Xáo trộn thứ tự các câu chưa làm">🔀 Đảo câu hỏi</button>
+    <button id="bA" title="Xáo trộn thứ tự đáp án của các câu chưa làm">🔀 Đảo đáp án</button>
+    <button id="bW" class="warn">↻ Làm lại câu sai</button>
+    <button id="bAll" class="pri">⟲ Làm lại tất cả</button>
+  </div>
+</header>
+<main class="card" id="main"></main>
+<aside class="card side">
+  <div class="stats"><div><b id="sDone">0</b>Đã làm</div><div><b id="sOk" style="color:var(--ok)">0</b>Đúng</div><div><b id="sBad" style="color:var(--bad)">0</b>Sai</div></div>
+  <h3>Danh sách câu hỏi</h3>
+  <div class="grid" id="grid"></div>
+</aside>
+</div>
+<script src="data.js"></script>
+<script>
+const KEY='onthi_v1';
+const byId=Object.fromEntries(QUESTIONS.map(q=>[q.id,q]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let S;
+function fresh(ids,mode){S={order:ids.slice(),perm:{},ans:{},cur:0,mode:mode||'Tất cả câu',finished:false};ids.forEach(id=>S.perm[id]=[0,1,2,3]);save()}
+function save(){localStorage.setItem(KEY,JSON.stringify(S))}
+function load(){try{S=JSON.parse(localStorage.getItem(KEY));if(!S||!S.order||S.order.some(id=>!byId[id]))throw 0}catch(e){fresh(QUESTIONS.map(q=>q.id))}}
+const $=id=>document.getElementById(id);
+const wrongIds=()=>S.order.filter(id=>id in S.ans&&S.ans[id]!==byId[id].a);
+const isOk=id=>S.ans[id]===byId[id].a;
+
+function render(){
+  $('modeTag').textContent=S.mode+' · '+S.order.length+' câu';
+  const done=S.order.filter(id=>id in S.ans).length, ok=S.order.filter(id=>id in S.ans&&isOk(id)).length;
+  $('sDone').textContent=done+'/'+S.order.length;$('sOk').textContent=ok;$('sBad').textContent=done-ok;
+  $('bW').disabled=wrongIds().length===0;
+  $('bW').textContent='↻ Làm lại câu sai'+(wrongIds().length?' ('+wrongIds().length+')':'');
+  $('grid').innerHTML=S.order.map((id,i)=>{
+    const c=(id in S.ans?(isOk(id)?'ok':'bad'):'')+(i===S.cur&&!S.finished?' cur':'');
+    return `<button class="${c}" data-i="${i}">${i+1}</button>`}).join('');
+  S.finished?renderResult(done,ok):renderQ(done);
+}
+function renderQ(done){
+  const id=S.order[S.cur],q=byId[id],answered=id in S.ans,perm=S.perm[id];
+  const imgs=q.img.map(f=>`<img class="qimg" src="img/${f}" alt="Hình minh họa">`).join('');
+  const L='ABCD';
+  const opts=perm.map((oi,pos)=>{
+    let c='';if(answered){if(oi===q.a)c='ok';else if(oi===S.ans[id])c='bad'}
+    return `<button class="opt ${c}" data-o="${oi}" ${answered?'disabled':''}><span class="k">${L[pos]}</span><span>${esc(q.o[oi])}</span></button>`}).join('');
+  const last=S.cur===S.order.length-1;
+  $('main').innerHTML=`
+   <div class="meta"><span>Câu ${S.cur+1} / ${S.order.length}</span><span>Gốc: câu ${q.id}</span></div>
+   <div class="bar"><i style="width:${done/S.order.length*100}%"></i></div>
+   <div class="qtext">${esc(q.q)}</div>${imgs}${opts}
+   <div class="nav"><button id="prev" ${S.cur===0?'disabled':''}>← Câu trước</button>
+   <button id="next" class="pri">${last?'Xem kết quả':'Câu sau →'}</button></div>`;
+}
+function renderResult(done,ok){
+  const n=S.order.length,w=done-ok,skip=n-done;
+  $('main').innerHTML=`<div class="result"><div class="qnum">Kết quả</div>
+   <div class="score">${ok}/${n}</div>
+   <p>Đúng <b style="color:var(--ok)">${ok}</b> · Sai <b style="color:var(--bad)">${w}</b>${skip?` · Chưa làm <b>${skip}</b>`:''} — ${n?Math.round(ok/n*100):0}%</p>
+   <div class="btns">${w?`<button class="warn" id="rW">↻ Làm lại ${w} câu sai</button>`:''}
+   <button class="pri" id="rAll">⟲ Làm lại tất cả</button><button id="rBack">← Xem lại bài</button></div></div>`;
+}
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function go(i){S.cur=Math.max(0,Math.min(S.order.length-1,i));S.finished=false;save();render()}
+function pick(oi){const id=S.order[S.cur];if(id in S.ans)return;S.ans[id]=oi;save();render()}
+function next(){if(S.cur===S.order.length-1){S.finished=true;save();render()}else go(S.cur+1)}
+function redoWrong(){const w=wrongIds();if(!w.length)return;fresh(shuffle(w),'Làm lại câu sai')}
+function redoAll(){fresh(QUESTIONS.map(q=>q.id),'Tất cả câu');render()}
+
+$('main').onclick=e=>{
+  const o=e.target.closest('.opt');if(o)return pick(+o.dataset.o);
+  const b=e.target.closest('button');if(!b)return;
+  if(b.id==='prev')go(S.cur-1);else if(b.id==='next')next();
+  else if(b.id==='rW'){redoWrong();render()}else if(b.id==='rAll')redoAll();else if(b.id==='rBack')go(0);
+};
+$('grid').onclick=e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)};
+$('bQ').onclick=()=>{ // giữ nguyên các câu đã làm, đảo các câu chưa làm
+  const cur=S.order[S.cur];
+  const doneIds=S.order.filter(id=>id in S.ans), todo=shuffle(S.order.filter(id=>!(id in S.ans)));
+  S.order=[...doneIds,...todo];S.cur=Math.max(0,S.order.indexOf(cur in S.ans?cur:todo[0]));
+  if(!todo.length)S.order=shuffle(S.order);
+  S.finished=false;save();render()};
+$('bA').onclick=()=>{S.order.forEach(id=>{if(!(id in S.ans))S.perm[id]=shuffle([0,1,2,3])});save();render()};
+$('bW').onclick=()=>{redoWrong();render()};
+$('bAll').onclick=()=>{if(Object.keys(S.ans).length&&!confirm('Làm lại tất cả các câu? Kết quả hiện tại sẽ bị xóa.'))return;redoAll()};
+document.addEventListener('keydown',e=>{
+  if(S.finished||e.ctrlKey||e.metaKey)return;
+  const k=e.key.toLowerCase(),i='abcd1234'.indexOf(k);
+  if(i>=0){const pos=i%4,id=S.order[S.cur];pick(S.perm[id][pos])}
+  else if(e.key==='ArrowRight'||e.key==='Enter')next();else if(e.key==='ArrowLeft')go(S.cur-1);
+});
+load();render();
+</script>
+</body>
+</html>
