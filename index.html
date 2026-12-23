@@ -97,7 +97,7 @@ const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(M
 let S;
 function fresh(ids,mode){S={order:ids.slice(),perm:{},ans:{},cur:0,mode:mode||'Tất cả câu',finished:false};ids.forEach(id=>S.perm[id]=range(id));save()}
 function save(){localStorage.setItem(KEY,JSON.stringify(S))}
-function load(){try{S=JSON.parse(localStorage.getItem(KEY));if(!S||!S.order||S.order.some(id=>!byId[id]))throw 0}catch(e){fresh(QS.map(q=>q.id))}}
+function load(){try{S=JSON.parse(localStorage.getItem(KEY));if(!S||!S.order||S.order.some(id=>!byId[id]))throw 0;S.order.forEach(id=>{if(S.perm[id].length!==byId[id].o.length){S.perm[id]=range(id);delete S.ans[id]}})}catch(e){fresh(QS.map(q=>q.id))}}
 const $=id=>document.getElementById(id);
 const wrongIds=()=>S.order.filter(id=>id in S.ans&&S.ans[id]!==byId[id].a);
 const isOk=id=>S.ans[id]===byId[id].a;
