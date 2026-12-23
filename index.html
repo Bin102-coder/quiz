@@ -74,11 +74,13 @@ button:disabled{opacity:.45;cursor:not-allowed}
 </div>
 <script src="data.js"></script>
 <script src="data-java.js"></script>
+<script src="data-triet.js"></script>
 <script>
 // Mỗi môn có bộ câu hỏi và tiến độ lưu riêng. Thêm môn mới: thêm 1 dòng ở đây.
 const SUBJECTS={
   kqgtss:{name:'KQGTSS',data:QUESTIONS,key:'onthi_v1'},
   java:{name:'Công nghệ Java cho di động',data:QUESTIONS_JAVA,key:'onthi_java_v1'},
+  triet:{name:'Triết học Mác – Lênin',data:QUESTIONS_TRIET,key:'onthi_triet_v1'},
 };
 const SUBJ_KEY='onthi_mon';
 let subj,KEY,QS,byId;
@@ -121,7 +123,7 @@ function renderQ(done){
     return `<button class="opt ${c}" data-o="${oi}" ${answered?'disabled':''}><span class="k">${L[pos]}</span><span>${esc(q.o[oi])}</span></button>`}).join('');
   const last=S.cur===S.order.length-1;
   $('main').innerHTML=`
-   <div class="meta"><span>Câu ${S.cur+1} / ${S.order.length}</span><span>Gốc: câu ${q.id}</span></div>
+   <div class="meta"><span>Câu ${S.cur+1} / ${S.order.length}</span><span>Gốc: ${q.src||'câu '+q.id}</span></div>
    <div class="bar"><i style="width:${done/S.order.length*100}%"></i></div>
    <div class="qtext">${esc(q.q)}</div>${imgs}${opts}
    <div class="nav"><button id="prev" ${S.cur===0?'disabled':''}>← Câu trước</button>
