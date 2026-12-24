@@ -29,7 +29,9 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .subj{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}
 .subj button{font-weight:600;padding:10px 18px}
 .subj button small{font-weight:400;opacity:.8;margin-left:6px}
-@media(max-width:600px){.wrap{padding:12px;gap:12px}.card{padding:16px}h1{font-size:19px}.tools{display:grid;grid-template-columns:1fr 1fr;width:100%}.tools button{padding:8px 6px;font-size:14px}.subj button{padding:8px 12px;font-size:14px}.qtext{font-size:18px}}
+.subj[hidden]{display:none}
+.parts button{padding:7px 14px;font-size:15px}
+@media(max-width:600px){.parts{display:grid;grid-template-columns:repeat(3,1fr)}.parts button small{display:block;margin:0}.wrap{padding:12px;gap:12px}.card{padding:16px}h1{font-size:19px}.tools{display:grid;grid-template-columns:1fr 1fr;width:100%}.tools button{padding:8px 6px;font-size:14px}.subj button{padding:8px 12px;font-size:14px}.qtext{font-size:18px}}
 .qimg{max-width:100%;border:1px solid var(--line);border-radius:10px;margin:0 0 14px;background:#fff;display:block}
 .opt{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;margin:8px 0;padding:12px 14px;border-radius:12px;border:2px solid var(--line);font-size:16px}
 .opt .k{flex:none;width:28px;height:28px;border-radius:50%;background:#eef2ff;color:var(--pri);display:grid;place-items:center;font-weight:700;font-size:14px}
@@ -66,6 +68,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
   </div>
 </header>
 <nav class="subj" id="subj" aria-label="Chọn môn"></nav>
+<nav class="subj parts" id="parts" aria-label="Chọn phần" hidden></nav>
 <main class="card" id="main"></main>
 <aside class="card side">
   <div class="stats"><div><b id="sDone">0</b>Đã làm</div><div><b id="sOk" style="color:var(--ok)">0</b>Đúng</div><div><b id="sBad" style="color:var(--bad)">0</b>Sai</div></div>
@@ -77,23 +80,28 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <script src="data-java.js"></script>
 <script src="data-triet.js"></script>
 <script>
+// parts:n = chia môn thành n phần, mỗi phần lưu tiến độ riêng.
 // Mỗi môn có bộ câu hỏi và tiến độ lưu riêng. Thêm môn mới: thêm 1 dòng ở đây.
 const SUBJECTS={
   kqgtss:{name:'KQGTSS',data:QUESTIONS,key:'onthi_v1'},
-  java:{name:'Công nghệ Java cho di động',data:QUESTIONS_JAVA,key:'onthi_java_v1'},
+  java:{name:'Công nghệ Java cho di động',data:QUESTIONS_JAVA,key:'onthi_java2_v1',parts:3},
   triet:{name:'Triết học Mác – Lênin',data:QUESTIONS_TRIET,key:'onthi_triet_v1'},
 };
 const SUBJ_KEY='onthi_mon';
-let subj,KEY,QS,byId;
-function setSubject(id){
+let subj,part,KEY,QS,byId;
+const partOf=(m,p)=>{const n=Math.ceil(m.data.length/m.parts);return m.data.slice((p-1)*n,p*n)};
+function setSubject(id,p){
   if(!Object.hasOwn(SUBJECTS,id))id='kqgtss';
-  subj=id;KEY=SUBJECTS[id].key;QS=SUBJECTS[id].data;byId=Object.fromEntries(QS.map(q=>[q.id,q]));
+  const m=SUBJECTS[id];subj=id;KEY=m.key;QS=m.data;part=0;
+  if(m.parts){part=+(p||localStorage.getItem(m.key+'_phan'));if(!(part>=1&&part<=m.parts))part=1;
+    localStorage.setItem(m.key+'_phan',part);KEY=m.key+'_p'+part;QS=partOf(m,part)}
+  byId=Object.fromEntries(QS.map(q=>[q.id,q]));
   localStorage.setItem(SUBJ_KEY,id);document.title=SUBJECTS[id].name+' – Ôn thi trắc nghiệm';
   load();render();
 }
 const range=id=>byId[id].o.map((_,i)=>i);
 // phương án kiểu "a & b" chỉ đúng khi giữ nguyên thứ tự
-const fixed=id=>byId[id].o.some(o=>/^[a-d] (&|and|or) [a-d]$/i.test(o));
+const fixed=id=>byId[id].o.some(o=>/^(cả )?[a-d1-4] (&|and|or|và) [a-d1-4]$/i.test(o));
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 let S;
 function fresh(ids,mode){S={order:ids.slice(),perm:{},ans:{},cur:0,mode:mode||'Tất cả câu',finished:false};ids.forEach(id=>S.perm[id]=range(id));save()}
@@ -105,7 +113,9 @@ const isOk=id=>S.ans[id]===byId[id].a;
 
 function render(){
   $('subj').innerHTML=Object.entries(SUBJECTS).map(([id,m])=>`<button data-s="${id}" class="${id===subj?'pri':''}" aria-pressed="${id===subj}">${m.name}<small>${m.data.length} câu</small></button>`).join('');
-  $('modeTag').textContent=S.mode+' · '+S.order.length+' câu';
+  const m=SUBJECTS[subj];$('parts').hidden=!m.parts;
+  $('parts').innerHTML=m.parts?Array.from({length:m.parts},(_,i)=>{const d=partOf(m,i+1);return `<button data-p="${i+1}" class="${i+1===part?'pri':''}" aria-pressed="${i+1===part}">Phần ${i+1}<small>câu ${d[0].id}–${d[d.length-1].id}</small></button>`}).join(''):'';
+  $('modeTag').textContent=(part?'Phần '+part+' · ':'')+S.mode+' · '+S.order.length+' câu';
   const done=S.order.filter(id=>id in S.ans).length, ok=S.order.filter(id=>id in S.ans&&isOk(id)).length;
   $('sDone').textContent=done+'/'+S.order.length;$('sOk').textContent=ok;$('sBad').textContent=done-ok;
   $('bW').disabled=wrongIds().length===0;
@@ -153,6 +163,7 @@ $('main').onclick=e=>{
   else if(b.id==='rW'){redoWrong();render()}else if(b.id==='rAll')redoAll();else if(b.id==='rBack')go(0);
 };
 $('subj').onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.s!==subj)setSubject(b.dataset.s)};
+$('parts').onclick=e=>{const b=e.target.closest('button');if(b&&+b.dataset.p!==part)setSubject(subj,+b.dataset.p)};
 $('grid').onclick=e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)};
 $('bQ').onclick=()=>{ // giữ nguyên các câu đã làm, đảo các câu chưa làm
   const cur=S.order[S.cur];
