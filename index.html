@@ -79,6 +79,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <script src="data.js"></script>
 <script src="data-java.js"></script>
 <script src="data-triet.js"></script>
+<script src="data-ltm.js"></script>
 <script>
 // parts:n = chia môn thành n phần, mỗi phần lưu tiến độ riêng.
 // Mỗi môn có bộ câu hỏi và tiến độ lưu riêng. Thêm môn mới: thêm 1 dòng ở đây.
@@ -86,6 +87,7 @@ const SUBJECTS={
   kqgtss:{name:'KQGTSS',data:QUESTIONS,key:'onthi_v1'},
   java:{name:'Công nghệ Java cho di động',data:QUESTIONS_JAVA,key:'onthi_java2_v1',parts:3},
   triet:{name:'Triết học Mác – Lênin',data:QUESTIONS_TRIET,key:'onthi_triet_v1'},
+  ltm:{name:'Lập trình mạng',data:QUESTIONS_LTM,key:'onthi_ltm_v1'},
 };
 const SUBJ_KEY='onthi_mon';
 let subj,part,KEY,QS,byId;
