@@ -31,7 +31,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .subj button small{font-weight:400;opacity:.8;margin-left:6px}
 .subj[hidden]{display:none}
 .parts button{padding:7px 14px;font-size:15px}
-@media(max-width:600px){.parts{display:grid;grid-template-columns:repeat(3,1fr)}.parts button small{display:block;margin:0}.wrap{padding:12px;gap:12px}.card{padding:16px}h1{font-size:19px}.tools{display:grid;grid-template-columns:1fr 1fr;width:100%}.tools button{padding:8px 6px;font-size:14px}.subj button{padding:8px 12px;font-size:14px}.qtext{font-size:18px}}
+@media(max-width:600px){.parts{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr))}.parts button small{display:block;margin:0}.wrap{padding:12px;gap:12px}.card{padding:16px}h1{font-size:19px}.tools{display:grid;grid-template-columns:1fr 1fr;width:100%}.tools button{padding:8px 6px;font-size:14px}.subj button{padding:8px 12px;font-size:14px}.qtext{font-size:18px}}
 .qimg{max-width:100%;border:1px solid var(--line);border-radius:10px;margin:0 0 14px;background:#fff;display:block}
 .opt{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;margin:8px 0;padding:12px 14px;border-radius:12px;border:2px solid var(--line);font-size:16px}
 .opt .k{flex:none;width:28px;height:28px;border-radius:50%;background:#eef2ff;color:var(--pri);display:grid;place-items:center;font-weight:700;font-size:14px}
@@ -87,7 +87,7 @@ const SUBJECTS={
   kqgtss:{name:'KQGTSS',data:QUESTIONS,key:'onthi_v1'},
   java:{name:'Công nghệ Java cho di động',data:QUESTIONS_JAVA,key:'onthi_java2_v1',parts:3},
   triet:{name:'Triết học Mác – Lênin',data:QUESTIONS_TRIET,key:'onthi_triet_v1'},
-  ltm:{name:'Lập trình mạng',data:QUESTIONS_LTM,key:'onthi_ltm_v1'},
+  ltm:{name:'Lập trình mạng',data:QUESTIONS_LTM,key:'onthi_ltm_v1',parts:2},
 };
 const SUBJ_KEY='onthi_mon';
 let subj,part,KEY,QS,byId;
